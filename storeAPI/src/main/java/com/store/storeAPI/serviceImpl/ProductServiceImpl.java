@@ -21,45 +21,39 @@ import java.util.Set;
 @Slf4j
 public class ProductServiceImpl implements ProductService {
 
-    @Autowired
-    private ProductRepository productRepository;
-    @Autowired
-    private ProductMapper productMapper;
-    @Autowired
-    private Validator validator;
+  @Autowired private ProductRepository productRepository;
+  @Autowired private ProductMapper productMapper;
+  @Autowired private Validator validator;
 
-    @Override
-    public List<ProductDto> getAllProducts() {
-        log.info("Entering the getAllProducts of ProductServiceImpl class!");
-        List<Product> productList = productRepository.findAll();
-        if(productList.size() < 1){
-            throw new ProductNotFound("There were no products found");
-        }
-        return productMapper.toDto(productList);
+  @Override
+  public List<ProductDto> getAllProducts() {
+    log.info("Entering the getAllProducts of ProductServiceImpl class!");
+    List<Product> productList = productRepository.findAll();
+    if (productList.size() < 1) {
+      throw new ProductNotFound("There were no products found");
     }
+    return productMapper.toDto(productList);
+  }
 
-    @Override
-    public ProductDto createProduct(ProductDto productDto) {
-        log.info("Entering the createProduct method");
-        Set<ConstraintViolation<ProductDto>> violations = validator.validate(productDto);
-        if(violations.isEmpty()){
-            Product product = productMapper.toEntity(productDto);
-            product = productRepository.save(product);
-            return productMapper.toDto(product);
-        }
-        else {
-            throw new ConstraintViolationException("Validations were not passed",violations);
-        }
+  @Override
+  public ProductDto createProduct(ProductDto productDto) {
+    log.info("Entering the createProduct method");
+    Set<ConstraintViolation<ProductDto>> violations = validator.validate(productDto);
+    if (violations.isEmpty()) {
+      Product product = productMapper.toEntity(productDto);
+      product = productRepository.save(product);
+      return productMapper.toDto(product);
+    } else {
+      throw new ConstraintViolationException("Validations were not passed", violations);
     }
+  }
 
-    @Override
-    public ProductDto getProduct(Long id) {
-        log.info("Entering the getProduct method");
-        if(id == null)
-            throw new IllegalArgumentException("id cannot be null");
-        Optional<Product> product = productRepository.findById(id);
-        if(product.isPresent())
-            return productMapper.toDto(product.get());
-        throw new IllegalArgumentException("the product id passed is incorrect");
-    }
+  @Override
+  public ProductDto getProduct(Long id) {
+    log.info("Entering the getProduct method");
+    if (id == null) throw new IllegalArgumentException("id cannot be null");
+    Optional<Product> product = productRepository.findById(id);
+    if (product.isPresent()) return productMapper.toDto(product.get());
+    throw new IllegalArgumentException("the product id passed is incorrect");
+  }
 }
